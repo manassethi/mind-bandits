@@ -1,0 +1,13 @@
+{
+  "status": "Exploratory analysis after inspecting agent results; not preregistered",
+  "strengths": [
+    10,
+    100,
+    1000
+  ],
+  "shuffles": 50,
+  "seed": 20261204,
+  "mapping": "Existing q4_statistics.make_prior: BASE_CTR * exp(linspace(1,-1,K)), normalized to mean BASE_CTR",
+  "baseline": "Same-strength flat prior and within-pool shuffled rank priors; invalid ranking becomes flat",
+  "unit": "30 pools; 50 shuffled controls averaged inside each pool"
+}

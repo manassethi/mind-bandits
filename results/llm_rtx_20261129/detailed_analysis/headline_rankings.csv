@@ -1,0 +1,9 @@
+model,K,valid_rankings,top_hits,top_hit_rate,chance_rate,missing_handling
+gemma-4-12B-it,5,30,6,0.2,0.2,Invalid ranking retained as a flat prior in simulations
+gemma-4-12B-it,10,30,2,0.06666666666666667,0.1,Invalid ranking retained as a flat prior in simulations
+gemma-4-31B-it,5,30,6,0.2,0.2,Invalid ranking retained as a flat prior in simulations
+gemma-4-31B-it,10,30,4,0.13333333333333333,0.1,Invalid ranking retained as a flat prior in simulations
+Qwen3.5-9B,5,30,6,0.2,0.2,Invalid ranking retained as a flat prior in simulations
+Qwen3.5-9B,10,30,4,0.13333333333333333,0.1,Invalid ranking retained as a flat prior in simulations
+Qwen3.8-27B,5,30,7,0.23333333333333334,0.2,Invalid ranking retained as a flat prior in simulations
+Qwen3.8-27B,10,29,5,0.1724137931034483,0.1,Invalid ranking retained as a flat prior in simulations

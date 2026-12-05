@@ -1,0 +1,66 @@
+{
+  "created_utc": "2026-11-30T04:47:05.039944+00:00",
+  "account": "cse592f26_class",
+  "partition": "gpu-rtx6000",
+  "remote_root": "/scratch/cse592f26_class_root/cse592f26_class/asamee/news-bandits-llm-rtx-20261129",
+  "models": [
+    {
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+    },
+    {
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+    }
+  ],
+  "conditions": [
+    "temperature0",
+    "shuffle",
+    "anonymous",
+    "warmup",
+    "always_stats",
+    "original"
+  ],
+  "pools": 30,
+  "horizon": 500,
+  "K": [
+    5,
+    10
+  ],
+  "seed": 20261121,
+  "generation_seed": 0,
+  "thinking": false,
+  "precision": "bfloat16",
+  "quantization": null,
+  "max_tokens": 160,
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "repetition_penalty": 1.0
+  },
+  "temperature0_override": 0.0,
+  "notes": [
+    "Only LLM agent experiments; no SAE feature extraction or interventions.",
+    "Same frozen legacy response bank and paired rewards as the prior Q4 study.",
+    "New models all receive identical explicit sampling defaults via generation_config=vllm; prior serving used model-default generation configs.",
+    "Each model must pass a GPU smoke check before its full original and ablation conditions run.",
+    "One generation seed per condition; inference intervals must use pools as independent units.",
+    "No result files from prior campaigns will be overwritten.",
+    "Gemma uses instruction-tuned -it checkpoints; unsuffixed base models have no chat template."
+  ],
+  "environment_sha256": {
+    "results/q4/envs.npz": "e2ed39458f7dc98114c58faec0e78247afaba083151dd1691341d3711378a43f",
+    "results/q4/envs.json": "3430a0d3e951a1d5171da78998b5d6ee939c4bb47a52dd8579f8d73625b1d883"
+  },
+  "walltime_per_experiment": "08:00:00",
+  "account_concurrent_gpu_limit": 1
+}

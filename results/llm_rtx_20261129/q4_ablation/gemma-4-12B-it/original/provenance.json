@@ -1,0 +1,36 @@
+{
+  "config": {
+    "model": "google/gemma-4-12B-it",
+    "condition": "original",
+    "runs": 30,
+    "horizon": 500,
+    "seed": 20261121,
+    "max_tokens": 160,
+    "serving": {
+      "dtype": "bfloat16",
+      "max_model_len": 4096,
+      "gpu_memory_utilization": 0.88,
+      "tensor_parallel_size": 1,
+      "max_num_seqs": 64,
+      "max_num_batched_tokens": 8192,
+      "language_model_only": true,
+      "seed": 0,
+      "generation_config": "vllm"
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+    "serving_cpu_threads": 1
+  },
+  "inputs_sha256": {
+    "/gpfs/accounts/cse592f26_class_root/cse592f26_class/asamee/news-bandits-llm-rtx-20261129/scripts/final_validation/q4_rtx.py": "84ad0dd4eb447c30a0a3cd4a1dec1efc926f9beb7e950f56ed7a44323ba856f9",
+    "experiments/llm_rtx_20261129/protocol.json": "104baa2984dce9e0f552030fa9be99396ffca8dec6c7580f3b16158abcf4a7a1",
+    "scripts/final_validation/rtx_engine.py": "810a969ca94550105d4b71f7c4d6e197d46a41bfe669b04eadbbe97e5e053d2c",
+    "src/agents/llm_agent.py": "330b1abfc4010466887a7201dacbeec36242213922c1226bdd5bae343b22e553",
+    "scripts/run_q4_llm.py": "2335a281bed3144c046cd4ef414f66da0b417efdf4f4605206011d823b897fdb",
+    "src/evaluation/bandit_metrics.py": "617ba3d6d7dd7388a3aa95c08676edd3b83745ea5ea4bc25516fa20ce8652cfd",
+    "results/q4/envs.npz": "e2ed39458f7dc98114c58faec0e78247afaba083151dd1691341d3711378a43f",
+    "results/q4/envs.json": "3430a0d3e951a1d5171da78998b5d6ee939c4bb47a52dd8579f8d73625b1d883"
+  }
+}

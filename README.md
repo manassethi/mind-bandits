@@ -1,6 +1,6 @@
 # Bandits vs. A/B Testing for News Recommendation
 
-**Mansi Sethi · Samee Arif · Andrew Koss**
+**Mansi Sethi · Andrew Koss · Samee Arif**
 
 University of Michigan · CSE 592
 
@@ -8,7 +8,7 @@ When should a news recommender stop exploring, and what information helps it lea
 
 **All policy results are semi-synthetic.** Real news, reading histories, and logged clicks train and validate the simulator. Its estimated probabilities then generate bandit rewards and define the evaluation oracle. These experiments measure behavior within that simulator; they are not an online deployment or a counterfactual evaluation of MSN traffic.
 
-[Results](#results) · [Setup](#setup) · [Replot results](#replot-results) · [Full experiment pipeline](#full-experiment-pipeline) · [Repository layout](#repository-layout) · [Limitations](#interpretation-and-limitations)
+[Results](#results) · [New LLM results](#expanded-llm-study) · [Setup](#setup) · [Replot results](#replot-results) · [Full experiment pipeline](#full-experiment-pipeline) · [Repository layout](#repository-layout) · [Limitations](#interpretation-and-limitations)
 
 ## Research questions
 
@@ -17,7 +17,7 @@ When should a news recommender stop exploring, and what information helps it lea
 | **Q1: Allocation** | Explore-then-commit A/B, ε-greedy, UCB, Thompson sampling (TS), discounted TS | Cumulative regret, expected CTR, best-arm selection; stationary and drifting rewards |
 | **Q2: Transfer to new articles** | No features, categories, BGE-M3, dense Gemma representations, SAE features | Personalized regret, cold-start regret, dimension and article-lifetime sensitivity |
 | **Q3: Policy interpretation** | Train-ranked SAE features, post-hoc removal, retraining with features removed, random controls | Decision changes, regret changes, importance stability, label coverage |
-| **Q4: LLM decisions** | Gemma-3-12B-IT and Qwen3-8B, posterior-statistics tools, headline priors, direct estimators | Regret, exploration failures, tool use, token consumption |
+| **Q4: LLM decisions** | Gemma 3/4 and Qwen3/3.5/3.8, posterior-statistics tools, headline priors, direct estimators | Regret, exploration failures, tool use, token consumption |
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ The November 21 validation campaign separates a clean temporal response model fr
 
 The evaluation day is MIND's labeled November 15 development split, which was inspected in earlier work. This is **retrospective validation**, not an untouched confirmation set. The [protocol](experiments/final_validation_20261121/protocol.json) and [exploratory extensions](experiments/final_validation_20261121/extensions.json) retain the full sensitivity grids and explain follow-up choices.
 
-Unless specified otherwise, ± denotes a 95% Student-t interval half-width across **30 paired article/user pools**. Random-feature seeds are averaged within pools; they do not increase the sample size to 90. The matched-feature, feature-removal, and matched-agent contrast tables retain Holm-adjusted p-values across their complete specified comparison families. Confidence intervals are pointwise. Semantic retrieval scores below are descriptive averages over dependent coordinates, not independent-feature confidence intervals.
+Unless specified otherwise, ± denotes a 95% Student-t interval half-width across **30 paired article/user pools**. Random-feature seeds are averaged within pools; they do not increase the sample size to 90. The matched-feature, feature-removal, and earlier matched-agent contrast tables retain Holm-adjusted p-values across their complete specified comparison families. The newer-agent and headline-prior families are explicitly exploratory and were analyzed after inspecting agent outcomes. Confidence intervals are pointwise. Semantic retrieval scores below are descriptive averages over dependent coordinates, not independent-feature confidence intervals.
 
 ### Response-model validation
 
@@ -97,7 +97,30 @@ The original saved-context bug is corrected in the historical Q3 snapshot too. I
 
 ![Feature necessity across response models](results/final_validation_20261121/figures/feature_necessity_across_simulators.png)
 
-### Agent comparisons
+### Expanded LLM study
+
+The completed expansion evaluates **Gemma-4-12B-IT, Gemma-4-31B-IT, Qwen3.5-9B, and Qwen3.8-27B** across six conditions each. Its **88 configurations contain 1,320,000 audited action rounds**: 30 pools, K=5/10, and 500 rounds. All rewards and pool-level regrets are reconstructed from the saved actions. These runs use the same frozen population-response bank as the earlier agents; they do not use the temporal refit or add new SAE experiments.
+
+| Model | K=5, no tool | K=5, optional tool | K=10, no tool | K=10, optional tool |
+|---|---:|---:|---:|---:|
+| Gemma-4-12B-IT | 10.56 ± 4.38 | 6.56 ± 1.49 | 11.94 ± 3.90 | 11.63 ± 2.40 |
+| Gemma-4-31B-IT | 12.55 ± 5.14 | 12.18 ± 5.24 | 13.88 ± 4.35 | 10.97 ± 2.89 |
+| Qwen3.5-9B | 9.28 ± 3.26 | 7.36 ± 3.08 | 9.94 ± 3.28 | 12.35 ± 3.16 |
+| Qwen3.8-27B | 8.10 ± 3.57 | 6.71 ± 1.80 | 12.63 ± 3.90 | 9.41 ± 2.07 |
+
+The direct posterior-mean policy gives **5.28 ± 1.02** regret at K=5 and **10.42 ± 2.04** at K=10. No newer-agent configuration establishes an advantage over that rule in the complete exploratory 88-contrast family. None of the 40 optional-tool, 72 ablation, or 24 original-condition cross-model contrasts survives its Holm correction. This does not establish equivalence or a general absence of useful language-based policies.
+
+**Response-format caveat:** Qwen3.8's original tool-enabled conditions trigger uniform-random fallback on **18.11% / 25.02%** of decisions. More than 99% of its failed single-call decisions use the full 160-token allowance; generation stop reasons were not retained. All **38,490 failures** across the expansion remain in its evaluated trajectories. Removing failed rounds would not recover a clean LLM policy, and the data do not show what a longer response budget would achieve. Gemma-4-12B requests tools on approximately 79–80% of original decisions; Gemma-4-31B does so on approximately 2–4%. Tool availability and actual uptake are distinct.
+
+A separate **exploratory CPU analysis** initializes the same Thompson-sampling learner with the saved feedback-free headline rankings. It retains all three fixed prior strengths (10/100/1,000), same-strength flat controls, and 50 within-pool shuffled-ranking controls per setting. None of the **48 paired comparisons** survives correction. No additional LLM inference is used. Rankings, shuffled controls, and decoding seeds do not increase the number of independent pools beyond thirty.
+
+![Paired effects of optional tools and comparison with posterior-mean selection](results/llm_rtx_20261129/figures/final_agents_rtx.png)
+
+[All model/condition results](results/llm_rtx_20261129/README.md) · [Detailed audit and pool-level contrasts](results/llm_rtx_20261129/detailed_analysis/summary.json) · [Prior contrasts](results/llm_rtx_20261129/detailed_analysis/prior_contrasts.csv) · [Pinned models and protocol](experiments/llm_rtx_20261129/protocol.json)
+
+The newer models ran in bfloat16 on RTX PRO 6000 Blackwell GPUs, with thinking disabled, a 160-token per-call response cap, and shared explicit sampling defaults. Earlier agents below ran on A40s with model-default generation settings. They are separate campaigns, rather than a controlled old-versus-new model-generation comparison.
+
+### Earlier agent comparisons (Gemma 3 / Qwen3)
 
 All **26 configurations** are complete: 30 pools per cell, 500 rounds, and **390,000 audited agent decisions**. These runs use the **original frozen response bank**, not the clean temporal refit.
 
@@ -163,6 +186,20 @@ Full integrity checking additionally needs the saved run arrays and probability 
 ```
 
 The strict checker verifies stored per-pool results, exact paired agent rewards, source-model revisions, probability bounds, strict-ID exclusions, context reconstruction, and semantic coverage. It must not be treated as a novelty assessment or a substitute for interpreting the full results. A summary-only checkout cannot pass the raw-array checks. [Artifact hashes](results/final_validation_20261121/artifact_manifest.json) identify the compact export.
+
+### Reproduce the newer-LLM analysis
+
+Download the paired probability bank and saved action arrays before a full audit:
+
+```bash
+git lfs pull --include="results/q4/envs.npz,results/llm_rtx_20261129/q4_ablation/**/decisions.npz"
+# Reconstruct every reward/regret and run the fixed exploratory CPU prior controls.
+.venv/bin/python -m scripts.final_validation.q4_rtx_report
+# Regenerate all newer-agent comparison, behavior, learning, and prior figures.
+.venv/bin/python -m scripts.final_validation.q4_rtx_figures
+```
+
+The first command performs CPU policy simulations with saved headline rankings; it does not generate LLM responses or fit a click model. The second plotting command can use the committed detailed summary without raw arrays. See the [newer-LLM guide](experiments/llm_rtx_20261129/README.md) for the separate commands that download and run each pinned model on a compatible GPU.
 
 ## Full experiment pipeline
 
@@ -342,7 +379,7 @@ A CPU snapshot bug made recorded article pools alias a tensor that changed durin
 
 Under the corrected original setup, the exploratory Gemma-3-12B layer-41 policy has train-versus-test importance correlation **0.89**. The corrected top-four-minus-random retraining difference is **58 ± 30** expected clicks. The top-eight difference is **35 ± 45** and remains inconclusive. Effects vary with removal size and layer; the complete corrected grid is retained below.
 
-These historical post-hoc diagnostics rescore the final policy's mean predictions on recorded contexts. Their random-control intervals vary over 50 feature-mask draws; retraining intervals use 30 paired pools. They do not reconstruct the complete pre-action UCB rule. Full-state interventions and matched representation controls are being evaluated separately. Semantic validation uses automated held-out headline retrieval and shuffled-label controls; no human annotations are claimed.
+These historical post-hoc diagnostics rescore the final policy's mean predictions on recorded contexts. Their random-control intervals vary over 50 feature-mask draws; retraining intervals use 30 paired pools. They do not reconstruct the complete pre-action UCB rule. Completed full-state interventions and matched representation controls are reported in the current results above. Semantic validation uses automated held-out headline retrieval and shuffled-label controls; no human annotations are claimed.
 
 [Corrected Q3 tables and layer replications](results/q3/summary.md) · [Corrected results JSON](results/q3/results.json) · [Feature weights](results/q3/g12b_sae_L41/weights.csv) · [Feature examples](results/q3/g12b_sae_L41/handcheck.csv)
 
