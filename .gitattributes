@@ -3,3 +3,4 @@ results/**/*.npy filter=lfs diff=lfs merge=lfs -text
 dataset/processed/** filter=lfs diff=lfs merge=lfs -text
 models/** filter=lfs diff=lfs merge=lfs -text
 results/llm_rtx_20261129/**/*.csv text eol=lf
+results/q1/audit/*.csv text eol=lf

@@ -57,11 +57,17 @@ Two fixed-configuration initialization refits reach AUC 0.7042 and 0.7059. An ot
 
 ### Allocation and delayed feedback
 
-At K=10 and T=10,000, frozen UCB changes from outperforming TS at immediate feedback to worse mean regret at batch size 1,000. The UCB-minus-TS differences are −31 ± 11 and +22 ± 15 clicks. After independent **training-only** retuning for each batch, the batch-1,000 difference is −12 ± 13 and is inconclusive. The observed reversal therefore depends on the tuning protocol.
+At K=10 and T=10,000, frozen UCB changes from outperforming TS at immediate feedback to worse mean regret at batch size 1,000. The UCB-minus-TS differences are −30.5 ± 11.4 and +22.1 ± 14.7 clicks. After independent **training-only** retuning for each batch, the batch-1,000 difference is −12.5 ± 13.5 and is inconclusive. The observed reversal therefore depends on the tuning protocol.
 
 The allocation suite also includes reward-aware test sizing, the two-arm normal Test-and-Roll approximation, KL-UCB, elimination, drift, terminal recommendation quality, and clean response-model family checks. It evaluates allocation reward; it does not establish the validity of an adaptive significance test.
 
 [All allocation conditions](results/final_validation_20261121/tables/q1_allocation.csv) · [Batch retuning](results/final_validation_20261121/q1_batch_retune/summary.json)
+
+The **completed original sweep** additionally covers 2/5/10/20/50 articles at 100,000 rounds, ten articles at 1,000/10,000 rounds, and abrupt/gradual drift: nine conditions, each with 20 training pools and 30 evaluation pools. These use the legacy response bank and immediate feedback; the focused follow-up above adds stronger allocation controls and temporal-family sensitivity. At 1,000 rounds, fixed-test-minus-TS regret is **+0.8 ± 12.2**, unresolved. At 50 articles and 100,000 rounds it is **+1,128 ± 788**. These original-sweep intervals are descriptive and pointwise; candidate pools differ across K, so changes in absolute regret do not isolate an article-count effect.
+
+The [portable Q1 audit](results/q1/audit/README.md) reconstructs all **63 selected policy cells**, reproduces training-only selections, and checks paired intervals from the original arrays. [All numerical results](results/q1/audit/policies.csv) · [Audit and source hashes](results/q1/audit/validation.json)
+
+![Original allocation sweep, paired fixed-test-minus-TS regret](results/q1/figures/paired_fixed_test_vs_ts.png)
 
 ### Feature quality, semantic alignment, and online utility
 
@@ -200,6 +206,19 @@ git lfs pull --include="results/q4/envs.npz,results/llm_rtx_20261129/q4_ablation
 ```
 
 The first command performs CPU policy simulations with saved headline rankings; it does not generate LLM responses or fit a click model. The second plotting command can use the committed detailed summary without raw arrays. See the [newer-LLM guide](experiments/llm_rtx_20261129/README.md) for the separate commands that download and run each pinned model on a compatible GPU.
+
+### Verify the broader original Q1 sweep
+
+```bash
+# Download the existing training/test runs and cached probability environments.
+git lfs pull --include="results/q1/**"
+# Reproduce training-only settings and all 63 policy-result cells; no new experiments.
+.venv/bin/python -m scripts.final_validation.q1_broad_audit
+# Replot the compact CSV alone; no raw arrays, models, or GPU required.
+.venv/bin/python -m scripts.final_validation.q1_broad_audit --plot-only
+```
+
+The full audit writes `results/q1/audit/policies.csv` and `validation.json`, verifies all nine conditions, and rebuilds the paired-comparison PNG. It checks pool counts, probability bounds, horizons, selected settings, final regret intervals, and within-pool differences against TS. The plot-only option uses the committed CSV and does not claim to audit the raw arrays.
 
 ## Full experiment pipeline
 
@@ -576,7 +595,7 @@ A reward is sampled as `uniform < p[user, chosen_article]`. Policies observe the
 - Semantic retrieval uses one captioner, one scoring encoder, and fixed coordinate/direction selections. Coordinates within a layer are dependent. The metric is an automated proxy, not human semantic ground truth.
 - Feature interventions test the algorithm's use of its representation. They do not establish that manipulating the corresponding news concept would cause a reader to click.
 - The primary and exploratory grids are retained in full. Absence of a resolved difference is not evidence of equivalence.
-- The ablation grid uses Gemma; Qwen has the original tool/no-tool comparison only. Each condition uses one generation seed. Pool intervals do not estimate repeated-generation variability or identify model-internal mechanisms.
+- The earlier campaign has the complete Gemma-3 ablation grid and the original Qwen3-8B condition. The newer campaign includes all six conditions for every Gemma-4, Qwen3.5, and Qwen3.8 model. Each condition uses one generation seed. Pool intervals do not estimate repeated-generation variability or identify model-internal mechanisms.
 - Historical and clean-temporal banks use different fitting/calibration rules. Regret values are comparable within a bank, oracle, and horizon.
 
 ## Repository layout
@@ -591,12 +610,17 @@ experiments/final_validation_20261121/
 results/final_validation_20261121/
                         Compact summaries, per-pool vectors, tables, figures
 results/q1–q4/          Historical input banks and corrected original Q3 snapshot
+results/q1/audit/       Verified original allocation sweep and portable CSV
+experiments/llm_rtx_20261129/
+                        Pinned newer-agent protocol and reproduction commands
+results/llm_rtx_20261129/
+                        Completed newer-agent actions, comparisons, priors, PNG figures
 models/                 Original fitted simulator (Git LFS)
 dataset/processed/      Processed inputs and selected policy features (Git LFS)
 tests/                  Context-snapshot regression check
 ```
 
-Credentials, raw datasets, all-layer feature caches, scheduler files, logs, notes, and manuscript sources are excluded from the repository.
+The public repository contains experiment code, protocols, reproducibility instructions, numerical results, and PNG figures. Credentials, raw datasets, all-layer feature caches, scheduler files, logs, research notes, manuscripts, PDF exports, Overleaf uploads, and presentation study guides stay outside the repository.
 
 ## Data and model references
 
@@ -607,6 +631,7 @@ Credentials, raw datasets, all-layer feature caches, scheduler files, logs, note
 - [Gemma Scope 2, 1B](https://huggingface.co/google/gemma-scope-2-1b-pt) and [12B](https://huggingface.co/google/gemma-scope-2-12b-pt) — pretrained SAE checkpoints.
 - [Neuronpedia](https://www.neuronpedia.org/) — external feature explanations.
 - [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) — second agent family, with thinking disabled.
+- [Gemma-4-12B-IT](https://huggingface.co/google/gemma-4-12B-it), [Gemma-4-31B-IT](https://huggingface.co/google/gemma-4-31B-it), [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B), and [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) — newer agents; immutable revisions are recorded in the [RTX protocol](experiments/llm_rtx_20261129/protocol.json).
 
 ## Related methods
 

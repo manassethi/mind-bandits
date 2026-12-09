@@ -16,3 +16,18 @@ logs/
 
 .venv-*/
 dataset/processed/policy_raw/
+
+# Keep writing and presentation artifacts local; publish code and result data.
+overleaf/
+overleaf.zip
+output/
+presentation.md
+*study_guide*.md
+*study-guide*.md
+*reading_guide*.md
+final_report_source.zip
+*.tex
+*.bib
+*.sty
+*.bst
+*.pdf
